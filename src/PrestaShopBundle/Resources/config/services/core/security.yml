@@ -15,6 +15,9 @@ services:
   PrestaShop\PrestaShop\Core\Security\ZipArchiveDetector:
     public: false
 
+  PrestaShop\PrestaShop\Core\Security\TwoFactor\ProvisioningQrCode:
+    public: false
+
   PrestaShop\PrestaShop\Core\Security\TwoFactor\Totp:
     public: false
 
