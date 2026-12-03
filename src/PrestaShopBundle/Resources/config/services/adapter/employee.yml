@@ -30,6 +30,10 @@ services:
     arguments:
       $entityManager: '@doctrine.orm.default_entity_manager'
 
+  PrestaShop\PrestaShop\Adapter\Profile\Employee\QueryHandler\GetEmployeeTwoFactorStatusHandler:
+    autoconfigure: true
+    autowire: true
+
   prestashop.adapter.employee.query_handler.get_employee_for_editing:
     class: 'PrestaShop\PrestaShop\Adapter\Profile\Employee\QueryHandler\GetEmployeeForEditingHandler'
     autoconfigure: true

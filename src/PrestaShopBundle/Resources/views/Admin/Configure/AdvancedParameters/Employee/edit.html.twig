@@ -17,6 +17,12 @@
     employeeForm: employeeForm,
     isRestrictedAccess: isRestrictedAccess,
   }) }}
+
+  {{ include('@PrestaShop/Admin/Configure/AdvancedParameters/Employee/Blocks/two_factor.html.twig', {
+    employeeId: editableEmployee.employeeId.value,
+    twoFactorEnabled: twoFactorEnabled,
+    isOwnProfile: isRestrictedAccess,
+  }) }}
 {% endblock %}
 
 {% block javascripts %}
