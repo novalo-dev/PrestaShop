@@ -1,0 +1,31 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ #}
+{% extends '@PrestaShop/Admin/Layout/login_layout.html.twig' %}
+
+{% block content %}
+  <form id="two_factor_form" method="post" action="{{ path('admin_login_two_factor') }}" autocomplete="off">
+    <h4>{{ 'Two-step verification'|trans({}, 'Admin.Login.Feature') }}</h4>
+    <p>{{ 'Type the code shown by the authenticator application of your phone.'|trans({}, 'Admin.Login.Feature') }}</p>
+
+    <div class="form-group">
+      <label class="form-control-label" for="two_factor_code">{{ 'Code'|trans({}, 'Admin.Login.Feature') }}</label>
+      <input type="text" id="two_factor_code" name="two_factor_code" class="form-control" required autofocus
+             inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" autocomplete="one-time-code">
+    </div>
+
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token(csrfTokenId) }}">
+    {% if stayLoggedIn %}
+      <input type="hidden" name="stay_logged_in" value="1">
+    {% endif %}
+
+    <div class="form-group">
+      <button type="submit" class="btn btn-primary btn-block">{{ 'Log in'|trans({}, 'Admin.Login.Feature') }}</button>
+    </div>
+
+    <p class="text-center mb-0">
+      <a href="{{ path('admin_login') }}">{{ 'Back to login'|trans({}, 'Admin.Login.Feature') }}</a>
+    </p>
+  </form>
+{% endblock %}

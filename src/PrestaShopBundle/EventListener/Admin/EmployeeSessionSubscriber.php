@@ -19,6 +19,7 @@ use PrestaShopBundle\Entity\Employee\EmployeeSession;
 use PrestaShopBundle\Entity\Repository\EmployeeRepository;
 use PrestaShopBundle\Security\Admin\EmployeeProvider;
 use PrestaShopBundle\Security\Admin\TokenAttributes;
+use PrestaShopBundle\Security\Admin\TwoFactor\TwoFactorAuthenticator;
 use PrestaShopBundle\Service\Routing\Router;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -143,7 +144,7 @@ class EmployeeSessionSubscriber implements EventSubscriberInterface
     private function logSuccessfulLogin(LoginSuccessEvent $event): void
     {
         try {
-            if (!($event->getAuthenticator() instanceof FormLoginAuthenticator)) {
+            if (!($event->getAuthenticator() instanceof FormLoginAuthenticator || $event->getAuthenticator() instanceof TwoFactorAuthenticator)) {
                 return;
             }
 

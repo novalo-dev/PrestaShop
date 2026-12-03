@@ -33,17 +33,21 @@ security:
         username_parameter: email
         password_parameter: passwd
         success_handler: PrestaShopBundle\Security\Admin\AdminAuthenticationSuccessHandler
+      custom_authenticators:
+        - PrestaShopBundle\Security\Admin\TwoFactor\TwoFactorAuthenticator
       remember_me:
         secret: "%kernel.secret%"
         lifetime: "%prestashop.admin_cookie_lifetime%"
         remember_me_parameter: stay_logged_in
-        signature_properties: [ 'password' ]
+        # Turning the authenticator on or off ends the "stay logged in" of the other devices
+        signature_properties: [ 'password', 'twoFactorSecret' ]
       logout:
         path: /logout
         target: admin_login
 
   access_control:
     - { route: 'admin_login', roles: PUBLIC_ACCESS }
+    - { route: 'admin_login_two_factor', roles: PUBLIC_ACCESS }
     - { route: 'admin_homepage', roles: PUBLIC_ACCESS }
     - { route: 'admin_request_password_reset', roles: PUBLIC_ACCESS }
     - { route: 'admin_reset_password', roles: PUBLIC_ACCESS }

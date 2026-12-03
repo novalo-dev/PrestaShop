@@ -8,6 +8,13 @@ admin_login:
       - AdminLogin
       - AdminLogin:submitLogin
 
+admin_login_two_factor:
+  path: /login/two-factor
+  methods: [ GET, POST ]
+  defaults:
+    _controller: 'PrestaShopBundle\Controller\Admin\LoginController::twoFactorAction'
+    _legacy_controller: AdminLogin
+
 admin_logout:
   path: /logout
   methods: [ GET ]
