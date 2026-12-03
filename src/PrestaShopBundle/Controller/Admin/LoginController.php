@@ -17,6 +17,9 @@ use PrestaShopBundle\Entity\Employee\Employee;
 use PrestaShopBundle\Security\Admin\EmployeeHomepageProvider;
 use PrestaShopBundle\Security\Admin\Exception\InvalidResetPasswordTokenException;
 use PrestaShopBundle\Security\Admin\Exception\PasswordResetTemporarilyBlockedException;
+use PrestaShopBundle\Security\Admin\Exception\TwoFactorRequiredException;
+use PrestaShopBundle\Security\Admin\TwoFactor\PendingTwoFactorLogin;
+use PrestaShopBundle\Security\Admin\TwoFactor\TwoFactorAuthenticator;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\FormInterface;
@@ -69,11 +72,37 @@ class LoginController extends PrestaShopAdminController
         $loginForm = $loginFormHandler->getForm();
         $requestPasswordResetForm = $requestResetPasswordFormHandler->getForm();
 
-        if ($authenticationUtils->getLastAuthenticationError() instanceof AuthenticationException) {
+        $lastError = $authenticationUtils->getLastAuthenticationError();
+        if ($lastError instanceof TwoFactorRequiredException) {
+            return $this->redirectToRoute(TwoFactorAuthenticator::ROUTE);
+        }
+        if ($lastError instanceof AuthenticationException) {
             $this->addFlash('error', $this->trans('The employee does not exist, or the password provided is incorrect.', [], 'Admin.Login.Notification'));
         }
 
         return $this->renderLoginPage($loginForm, $requestPasswordResetForm, false);
+    }
+
+    /**
+     * Shows the code form to the employee whose password was accepted; the form is posted to
+     * the same route, where TwoFactorAuthenticator handles it before this controller is reached.
+     */
+    public function twoFactorAction(Request $request, Security $security, PendingTwoFactorLogin $pendingLogin): Response
+    {
+        if ($security->getUser()) {
+            return $this->redirectToRoute('admin_homepage');
+        }
+
+        if ($pendingLogin->getUserIdentifier($request->getSession()) === null) {
+            return $this->redirectToRoute('admin_login');
+        }
+
+        return $this->render('@PrestaShop/Admin/Login/two_factor.html.twig', [
+            'csrfTokenId' => TwoFactorAuthenticator::CSRF_TOKEN_ID,
+            'stayLoggedIn' => $pendingLogin->wantsToStayLoggedIn($request->getSession()),
+            'imgDir' => $this->shopContext->getBaseURI() . 'img/',
+            'shopName' => $this->getConfiguration()->get('PS_SHOP_NAME'),
+        ]);
     }
 
     /**
