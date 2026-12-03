@@ -15,6 +15,14 @@ services:
   PrestaShop\PrestaShop\Core\Security\ZipArchiveDetector:
     public: false
 
+  PrestaShop\PrestaShop\Core\Security\TwoFactor\Totp:
+    public: false
+
+  PrestaShop\PrestaShop\Core\Security\TwoFactor\TwoFactorSecretCipher:
+    public: false
+    arguments:
+      $encryptionKey: '%new_cookie_key%'
+
   PrestaShop\PrestaShop\Core\Security\AccessCheckerInterface:
     alias: 'PrestaShop\PrestaShop\Adapter\Security\Access'
     public: false
