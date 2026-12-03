@@ -192,6 +192,20 @@ class Employee implements UserInterface, PasswordAuthenticatedUserInterface, Equ
      */
     private int $lastCustomerId;
 
+    /**
+     * Encrypted authenticator secret, null while the employee logs in with the password alone.
+     *
+     * @ORM\Column(name="two_factor_secret", type="string", length=255, nullable=true)
+     */
+    private ?string $twoFactorSecret = null;
+
+    /**
+     * Last time step a code was accepted for, so that a code is never accepted twice.
+     *
+     * @ORM\Column(name="two_factor_last_step", type="integer", nullable=true, options={"unsigned": true})
+     */
+    private ?int $twoFactorLastStep = null;
+
     public function __construct()
     {
         $this->sessions = new ArrayCollection();
@@ -645,6 +659,35 @@ class Employee implements UserInterface, PasswordAuthenticatedUserInterface, Equ
     public function setLastCustomerId(int $lastCustomerId): static
     {
         $this->lastCustomerId = $lastCustomerId;
+
+        return $this;
+    }
+
+    public function hasTwoFactorEnabled(): bool
+    {
+        return $this->twoFactorSecret !== null;
+    }
+
+    public function getTwoFactorSecret(): ?string
+    {
+        return $this->twoFactorSecret;
+    }
+
+    public function setTwoFactorSecret(?string $twoFactorSecret): static
+    {
+        $this->twoFactorSecret = $twoFactorSecret;
+
+        return $this;
+    }
+
+    public function getTwoFactorLastStep(): ?int
+    {
+        return $this->twoFactorLastStep;
+    }
+
+    public function setTwoFactorLastStep(?int $twoFactorLastStep): static
+    {
+        $this->twoFactorLastStep = $twoFactorLastStep;
 
         return $this;
     }
