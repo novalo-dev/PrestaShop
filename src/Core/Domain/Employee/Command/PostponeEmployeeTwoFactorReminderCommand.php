@@ -17,7 +17,7 @@ use PrestaShop\PrestaShop\Core\Domain\Employee\ValueObject\EmployeeId;
 final class PostponeEmployeeTwoFactorReminderCommand
 {
     /** The delays offered by the reminder, in days. */
-    public const DELAYS = [7, 30];
+    public const DELAYS = [1, 7, 30];
 
     private readonly EmployeeId $employeeId;
 

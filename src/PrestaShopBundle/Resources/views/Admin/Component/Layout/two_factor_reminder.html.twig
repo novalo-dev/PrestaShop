@@ -111,6 +111,9 @@
                   <button type="button" class="dropdown-item" data-dismiss="modal" id="two_factor_reminder_next_login">
                     {{ 'Remind me later'|trans({}, 'Admin.Actions') }}
                   </button>
+                  <button type="submit" class="dropdown-item" name="days" value="1" id="two_factor_reminder_1">
+                    {{ '24 hours'|trans({}, 'Admin.Advparameters.Feature') }}
+                  </button>
                   <button type="submit" class="dropdown-item" name="days" value="7" id="two_factor_reminder_7">
                     {{ '7 days'|trans({}, 'Admin.Advparameters.Feature') }}
                   </button>

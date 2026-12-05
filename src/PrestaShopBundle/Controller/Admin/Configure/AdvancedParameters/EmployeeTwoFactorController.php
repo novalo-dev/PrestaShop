@@ -120,7 +120,10 @@ final class EmployeeTwoFactorController extends PrestaShopAdminController
                 $this->getEmployeeContext()->getEmployee()->getId(),
                 $days
             ));
-            $this->addFlash('success', $this->trans('We will remind you in %days% days.', ['%days%' => $days], 'Admin.Advparameters.Notification'));
+            $this->addFlash('success', $days === 1
+                ? $this->trans('We will remind you in 24 hours.', [], 'Admin.Advparameters.Notification')
+                : $this->trans('We will remind you in %days% days.', ['%days%' => $days], 'Admin.Advparameters.Notification')
+            );
         } catch (EmployeeConstraintException) {
             $this->addFlash('error', $this->trans('This delay is not available.', [], 'Admin.Advparameters.Notification'));
         }

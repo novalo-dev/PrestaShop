@@ -27,6 +27,7 @@ class PostponeEmployeeTwoFactorReminderCommandTest extends TestCase
 
     public static function getOfferedDelays(): iterable
     {
+        yield [1];
         yield [7];
         yield [30];
     }
