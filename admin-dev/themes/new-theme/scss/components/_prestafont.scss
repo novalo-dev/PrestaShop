@@ -4,13 +4,13 @@
  */
 // Prestafont, the display face of the PrestaShop brand, for headings drawn as pictures
 @font-face {
-  font-family: "Prestafont";
-  font-display: swap;
+  font-family: Prestafont;
   src: url("../fonts/Prestafont-Regular.woff") format("woff");
+  font-display: swap;
 }
 
 .font-prestafont {
-  font-family: "Prestafont", var(--cdk-font-family-primary);
+  font-family: Prestafont, var(--cdk-font-family-primary);
 }
 
 // Its stylistic sets: one decorated letter in a word, as the brand writes it
