@@ -105,7 +105,8 @@
                 <button type="button" class="btn btn-outline-secondary dropdown-toggle" id="two_factor_reminder_later" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                   {{ 'Remind me later'|trans({}, 'Admin.Actions') }}
                 </button>
-                <div class="dropdown-menu" aria-labelledby="two_factor_reminder_later">
+                {# As wide as its button and against it: the two read as one select #}
+                <div class="dropdown-menu w-100 mb-0" aria-labelledby="two_factor_reminder_later">
                   <button type="submit" class="dropdown-item" name="days" value="7" id="two_factor_reminder_7">
                     {{ '7 days'|trans({}, 'Admin.Advparameters.Feature') }}
                   </button>
