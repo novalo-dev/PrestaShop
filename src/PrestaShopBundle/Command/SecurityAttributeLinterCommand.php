@@ -54,12 +54,16 @@ final class SecurityAttributeLinterCommand extends Command
         'admin_employees_change_form_language',
         'admin_employees_edit',
         'admin_employees_toggle_navigation',
+        'admin_employees_two_factor_disable', // Own profile, else the right to edit that employee, checked in the action
+        'admin_employees_two_factor_remind_later',
+        'admin_employees_two_factor_setup',
         'admin_feature_get_feature_values',
         'admin_homepage',
         'admin_import_data_configuration_index_redirect',
         'admin_import_file_upload',
         'admin_legacy_controller_route', // Internal check of permission not based on attributes
         'admin_login',
+        'admin_login_two_factor',
         'admin_logout',
         'admin_module_import',
         'admin_module_manage_action',
