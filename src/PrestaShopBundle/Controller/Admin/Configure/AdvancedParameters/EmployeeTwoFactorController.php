@@ -111,7 +111,7 @@ final class EmployeeTwoFactorController extends PrestaShopAdminController
         if (!$this->isCsrfTokenValid(self::REMINDER_CSRF_TOKEN_ID, (string) $request->request->get('_csrf_token'))) {
             $this->addFlash('error', $this->trans('Invalid token', [], 'Admin.Notifications.Error'));
 
-            return $this->redirectToRoute('admin_homepage');
+            return $this->backToReminder($request);
         }
 
         $days = $request->request->getInt('days');
@@ -128,7 +128,21 @@ final class EmployeeTwoFactorController extends PrestaShopAdminController
             $this->addFlash('error', $this->trans('This delay is not available.', [], 'Admin.Advparameters.Notification'));
         }
 
-        // The reminder shows on the first page after the login: the employee's home page.
+        return $this->backToReminder($request);
+    }
+
+    /**
+     * Back to the page the reminder was drawn on: a page of the new theme, which shows the message.
+     * The home page may still be one of the old theme, which would keep it for a later page.
+     */
+    private function backToReminder(Request $request): RedirectResponse
+    {
+        $back = (string) $request->request->get('back');
+        // Only a page of this back office, never an address of another site.
+        if (str_starts_with($back, $request->getBasePath() . '/') && !str_starts_with($back, '//')) {
+            return $this->redirect($back);
+        }
+
         return $this->redirectToRoute('admin_homepage');
     }
 
