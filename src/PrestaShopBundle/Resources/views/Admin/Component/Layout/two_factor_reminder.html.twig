@@ -5,7 +5,7 @@
 {% if shown %}
   {# Built like the update popup of the back office: the picture on the left, what to do on the right #}
   <div class="modal fade" id="two_factor_reminder_modal" tabindex="-1" role="dialog" aria-labelledby="two_factor_reminder_title">
-    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
       <div class="modal-content overflow-hidden p-0">
         <div class="row no-gutters">
           {# The panel is the picture itself: pure black to its edges, the words of the theme typed on it #}
@@ -88,17 +88,17 @@
               <button type="button" class="close" data-dismiss="modal" aria-label="{{ 'Close'|trans({}, 'Admin.Actions') }}">
                 <span aria-hidden="true">&times;</span>
               </button>
-              <h4 class="modal-title mb-4" id="two_factor_reminder_title">
+              <h4 class="modal-title h1 font-weight-bold mb-4" id="two_factor_reminder_title">
                 {{ 'Hello %firstname%'|trans({'%firstname%': app.user.firstName}, 'Admin.Advparameters.Feature') }}
               </h4>
-              <p class="small text-muted mb-1">{{ 'Why'|trans({}, 'Admin.Advparameters.Feature') }}</p>
-              <p>{{ 'Your password alone no longer keeps your shop safe, even a strong one.'|trans({}, 'Admin.Advparameters.Help') }}</p>
-              <p class="small text-muted mb-1">{{ 'How'|trans({}, 'Admin.Advparameters.Feature') }}</p>
-              <p>{{ 'After your password, a code from your phone is asked at each login.'|trans({}, 'Admin.Advparameters.Help') }}</p>
-              <p class="small text-muted mb-1">{{ 'Applications'|trans({}, 'Admin.Advparameters.Feature') }}</p>
-              <p>{{ 'Google Authenticator, Microsoft Authenticator, Authy or any authenticator application.'|trans({}, 'Admin.Advparameters.Help') }}</p>
-              <p class="small text-muted mb-1">{{ 'Time needed'|trans({}, 'Admin.Advparameters.Feature') }}</p>
-              <p class="mb-0">{{ 'Two minutes, from your profile. You can turn it off at any time.'|trans({}, 'Admin.Advparameters.Help') }}</p>
+              <p class="text-muted mb-1">{{ 'Why'|trans({}, 'Admin.Advparameters.Feature') }}</p>
+              <p class="lead">{{ 'Your password alone no longer keeps your shop safe, even a strong one.'|trans({}, 'Admin.Advparameters.Help') }}</p>
+              <p class="text-muted mb-1">{{ 'How'|trans({}, 'Admin.Advparameters.Feature') }}</p>
+              <p class="lead">{{ 'After your password, a code from your phone is asked at each login.'|trans({}, 'Admin.Advparameters.Help') }}</p>
+              <p class="text-muted mb-1">{{ 'Applications'|trans({}, 'Admin.Advparameters.Feature') }}</p>
+              <p class="lead">{{ 'Google Authenticator, Microsoft Authenticator, Authy or any authenticator application.'|trans({}, 'Admin.Advparameters.Help') }}</p>
+              <p class="text-muted mb-1">{{ 'Time needed'|trans({}, 'Admin.Advparameters.Feature') }}</p>
+              <p class="lead mb-0">{{ 'Two minutes, from your profile. You can turn it off at any time.'|trans({}, 'Admin.Advparameters.Help') }}</p>
             </div>
             <div class="modal-footer mt-auto px-4">
               <form method="post" action="{{ path('admin_employees_two_factor_remind_later') }}" class="dropup" id="two_factor_reminder_form">
