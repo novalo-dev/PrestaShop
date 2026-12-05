@@ -29,6 +29,15 @@ class GeneralType extends TranslatorAwareType
                 'help' => $this->trans('Back office pages require the use of a token. This protection can be disabled if needed.', 'Admin.Advparameters.Help'),
             ]
         );
+        $builder->add(
+            'two_factor_reminder',
+            SwitchType::class,
+            [
+                'required' => false,
+                'label' => $this->trans('Remind employees to turn on two-step verification', 'Admin.Advparameters.Feature'),
+                'help' => $this->trans('After a login with the password alone, a popup asks the employee to turn it on, until they do or postpone it.', 'Admin.Advparameters.Help'),
+            ]
+        );
     }
 
     /**

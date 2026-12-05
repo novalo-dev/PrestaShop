@@ -36,6 +36,7 @@ class GeneralConfiguration implements DataConfigurationInterface
     {
         return [
             'token' => $this->configuration->get('PS_SECURITY_TOKEN'),
+            'two_factor_reminder' => (bool) $this->configuration->get('PS_TWO_FACTOR_REMINDER'),
         ];
     }
 
@@ -46,6 +47,7 @@ class GeneralConfiguration implements DataConfigurationInterface
     {
         if ($this->validateConfiguration($configuration)) {
             $this->configuration->set('PS_SECURITY_TOKEN', $configuration['token']);
+            $this->configuration->set('PS_TWO_FACTOR_REMINDER', (bool) ($configuration['two_factor_reminder'] ?? false));
         }
 
         return [];
