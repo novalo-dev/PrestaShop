@@ -107,6 +107,10 @@
                 </button>
                 {# As wide as its button and against it: the two read as one select #}
                 <div class="dropdown-menu w-100 mb-0" aria-labelledby="two_factor_reminder_later">
+                  {# Only closes the popup: nothing is kept, so the next login asks again #}
+                  <button type="button" class="dropdown-item" data-dismiss="modal" id="two_factor_reminder_next_login">
+                    {{ 'Remind me later'|trans({}, 'Admin.Actions') }}
+                  </button>
                   <button type="submit" class="dropdown-item" name="days" value="7" id="two_factor_reminder_7">
                     {{ '7 days'|trans({}, 'Admin.Advparameters.Feature') }}
                   </button>
