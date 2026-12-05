@@ -1,0 +1,130 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ #}
+{% if shown %}
+  {# Built like the update popup of the back office: the picture on the left, what to do on the right #}
+  <div class="modal fade" id="two_factor_reminder_modal" tabindex="-1" role="dialog" aria-labelledby="two_factor_reminder_title">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+      <div class="modal-content overflow-hidden p-0">
+        <div class="row no-gutters">
+          {# The panel is the picture itself: pure black to its edges, the words of the theme typed on it #}
+          {% set cycle = 7 %}
+          {% set step = 0.085 %}
+          {% set words = ('Protect your account'|trans({}, 'Admin.Advparameters.Feature'))|upper|split(' ') %}
+          {% set typingStart = 0.7 %}
+          <div class="col-md-5 text-white">
+            <svg class="d-block w-100 h-100" viewBox="0 0 380 520" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="two_factor_reminder_headline">
+              <title id="two_factor_reminder_headline">{{ 'Protect your account'|trans({}, 'Admin.Advparameters.Feature') }}</title>
+              {# Restarts the whole picture every cycle #}
+              <rect width="0" height="0"><animate id="two_factor_reminder_loop" attributeName="opacity" values="1;1" dur="{{ cycle }}s" begin="0s;two_factor_reminder_loop.end"/></rect>
+              {# Wider than the picture: the black reaches the edges whatever the height of the popup #}
+              <rect x="-1000" y="-1000" width="3000" height="3000" fill="#000"/>
+              <foreignObject x="34" y="40" width="312" height="40">
+                <div xmlns="http://www.w3.org/1999/xhtml">
+                  <span class="badge badge-soft-info">{{ 'Two-step verification'|trans({}, 'Admin.Advparameters.Feature') }}</span>
+                </div>
+              </foreignObject>
+              <g aria-hidden="true" fill="currentColor">
+                <animate attributeName="opacity" values="1;1;0" keyTimes="0;.96;1" dur="{{ cycle }}s" begin="two_factor_reminder_loop.begin"/>
+                {# Typed as on a keyboard, one letter after the other in the font of the theme, with its caret #}
+                {% set t = typingStart %}
+                {% set letters = [] %}
+                {# One letter a word takes a stylistic set of the face, as in the brand of PrestaShop:
+                   the one nearest the middle among those the sets draw #}
+                {% set decorated = ['A', 'E', 'H', 'O', 'P', 'R', 'S', 'T'] %}
+                {% set sets = ['ss02', 'ss04', 'ss03', 'ss01'] %}
+                {% for word in words %}
+                  {% set chars = word|split('') %}
+                  {% set best = -1 %}
+                  {% set bestDistance = 999 %}
+                  {% for i, char in chars %}
+                    {% set distance = (i - (chars|length - 1) / 2)|abs %}
+                    {% if char in decorated and distance < bestDistance %}
+                      {% set best = i %}
+                      {% set bestDistance = distance %}
+                    {% endif %}
+                  {% endfor %}
+                  {% for i, letter in chars %}
+                    {% set letters = letters|merge([{line: loop.parent.loop.index0, letter: letter, at: t, set: i == best ? sets[loop.parent.loop.index0 % 4] : ''}]) %}
+                    {% set t = t + step %}
+                  {% endfor %}
+                  {% set t = t + 0.18 %}
+                {% endfor %}
+                {% set typingEnd = letters|last.at %}
+                {% set stampAt = typingEnd + 0.35 %}
+                {% for line, word in words %}
+                  {# Prestafont, the display face of PrestaShop, declared by the theme with its stylistic sets #}
+                  <text x="34" y="{{ 118 + line * 50 }}" font-size="46" class="font-prestafont">
+                    {%- if line == 0 -%}
+                      <tspan display="none">▌<set attributeName="display" to="inline" begin="two_factor_reminder_loop.begin" dur="{{ typingStart|number_format(2, '.', '') }}s"/></tspan>
+                    {%- endif -%}
+                    {%- for key, typed in letters|filter(l => l.line == line) -%}
+                      {%- set next = letters[key + 1] is defined ? letters[key + 1].at : stampAt -%}
+                      {#- No space between the letters: a space between two tspans is drawn as one -#}
+                      <tspan display="none"{% if typed.set %} class="font-prestafont-{{ typed.set }}"{% endif %}>{{ typed.letter }}<set attributeName="display" to="inline" begin="two_factor_reminder_loop.begin+{{ typed.at|number_format(2, '.', '') }}s" dur="{{ (cycle - typed.at)|number_format(2, '.', '') }}s"/></tspan><tspan display="none">▌<set attributeName="display" to="inline" begin="two_factor_reminder_loop.begin+{{ typed.at|number_format(2, '.', '') }}s" dur="{{ (next - typed.at)|number_format(2, '.', '') }}s"/>
+                        {%- if letters[key + 1] is not defined %}<animate attributeName="opacity" values="1;0" calcMode="discrete" dur=".8s" repeatCount="indefinite"/>{% endif -%}
+                      </tspan>
+                    {%- endfor -%}
+                  </text>
+                {% endfor %}
+                {# The 2FA seal, stamped as soon as the last letter is typed #}
+                <g transform="translate(190 392) rotate(-12) scale(1.45)">
+                  <g opacity="0" fill="none" stroke="currentColor">
+                    <set attributeName="opacity" to="1" begin="two_factor_reminder_loop.begin+{{ stampAt|number_format(2, '.', '') }}s" dur="{{ (cycle - stampAt)|number_format(2, '.', '') }}s"/>
+                    <animateTransform attributeName="transform" type="scale" values="1.9;.9;1.04;1;1" keyTimes="0;.05;.07;.09;1" begin="two_factor_reminder_loop.begin+{{ stampAt|number_format(2, '.', '') }}s" dur="{{ (cycle - stampAt)|number_format(2, '.', '') }}s"/>
+                    <circle r="46" stroke-width="3.5" fill="#000"/>
+                    <circle r="38" stroke-width="1.5" stroke-dasharray="3 4"/>
+                    <text y="10" font-size="30" class="font-prestafont" fill="currentColor" stroke="none" text-anchor="middle">2FA</text>
+                    <path d="M-9 21 L-3 27 L9 15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M-30 -14 H-20 M20 -14 H30" stroke-width="2" stroke-linecap="round"/>
+                  </g>
+                </g>
+              </g>
+            </svg>
+          </div>
+          <div class="col-md-7 d-flex flex-column">
+            <div class="modal-body px-4">
+              <button type="button" class="close" data-dismiss="modal" aria-label="{{ 'Close'|trans({}, 'Admin.Actions') }}">
+                <span aria-hidden="true">&times;</span>
+              </button>
+              <h4 class="modal-title mb-4" id="two_factor_reminder_title">
+                {{ 'Hello %firstname%'|trans({'%firstname%': app.user.firstName}, 'Admin.Advparameters.Feature') }}
+              </h4>
+              <p class="small text-muted mb-1">{{ 'Why'|trans({}, 'Admin.Advparameters.Feature') }}</p>
+              <p>{{ 'Your password alone no longer keeps your shop safe, even a strong one.'|trans({}, 'Admin.Advparameters.Help') }}</p>
+              <p class="small text-muted mb-1">{{ 'How'|trans({}, 'Admin.Advparameters.Feature') }}</p>
+              <p>{{ 'After your password, a code from your phone is asked at each login.'|trans({}, 'Admin.Advparameters.Help') }}</p>
+              <p class="small text-muted mb-1">{{ 'Applications'|trans({}, 'Admin.Advparameters.Feature') }}</p>
+              <p>{{ 'Google Authenticator, Microsoft Authenticator, Authy or any authenticator application.'|trans({}, 'Admin.Advparameters.Help') }}</p>
+              <p class="small text-muted mb-1">{{ 'Time needed'|trans({}, 'Admin.Advparameters.Feature') }}</p>
+              <p class="mb-0">{{ 'Two minutes, from your profile. You can turn it off at any time.'|trans({}, 'Admin.Advparameters.Help') }}</p>
+            </div>
+            <div class="modal-footer mt-auto px-4">
+              <form method="post" action="{{ path('admin_employees_two_factor_remind_later') }}" class="dropup" id="two_factor_reminder_form">
+                <button type="button" class="btn btn-outline-secondary dropdown-toggle" id="two_factor_reminder_later" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                  {{ 'Remind me later'|trans({}, 'Admin.Actions') }}
+                </button>
+                <div class="dropdown-menu" aria-labelledby="two_factor_reminder_later">
+                  <button type="submit" class="dropdown-item" name="days" value="7" id="two_factor_reminder_7">
+                    {{ '7 days'|trans({}, 'Admin.Advparameters.Feature') }}
+                  </button>
+                  <button type="submit" class="dropdown-item" name="days" value="30" id="two_factor_reminder_30">
+                    {{ '30 days'|trans({}, 'Admin.Advparameters.Feature') }}
+                  </button>
+                </div>
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token(csrfTokenId) }}">
+              </form>
+              <a href="{{ path('admin_employees_edit', {employeeId: app.user.id, (openSetupParameter): 'setup'}) }}" class="btn btn-primary" id="two_factor_reminder_turn_on">
+                {{ 'Turn on now'|trans({}, 'Admin.Actions') }}
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    window.addEventListener('load', () => { $('#two_factor_reminder_modal').modal('show'); });
+  </script>
+{% endif %}

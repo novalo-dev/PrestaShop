@@ -30,6 +30,12 @@ services:
     arguments:
       $entityManager: '@doctrine.orm.default_entity_manager'
 
+  PrestaShop\PrestaShop\Adapter\Profile\Employee\CommandHandler\PostponeEmployeeTwoFactorReminderHandler:
+    autoconfigure: true
+    autowire: true
+    arguments:
+      $entityManager: '@doctrine.orm.default_entity_manager'
+
   PrestaShop\PrestaShop\Adapter\Profile\Employee\QueryHandler\GetEmployeeTwoFactorStatusHandler:
     autoconfigure: true
     autowire: true

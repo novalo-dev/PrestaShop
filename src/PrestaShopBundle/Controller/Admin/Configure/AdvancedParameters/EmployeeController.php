@@ -42,6 +42,7 @@ use PrestaShop\PrestaShop\Core\Security\Permission;
 use PrestaShop\PrestaShop\Core\Team\Employee\Configuration\OptionsCheckerInterface;
 use PrestaShop\PrestaShop\Core\Util\HelperCard\DocumentationLinkProviderInterface;
 use PrestaShopBundle\Controller\Admin\PrestaShopAdminController;
+use PrestaShopBundle\Security\Admin\TwoFactor\TwoFactorSetup;
 use PrestaShopBundle\Security\Attribute\AdminSecurity;
 use PrestaShopBundle\Security\Attribute\DemoRestricted;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -260,6 +261,7 @@ class EmployeeController extends PrestaShopAdminController
         #[Autowire(service: 'prestashop.core.form.identifiable_object.handler.employee_form_handler')]
         FormHandlerInterface $formHandler,
         EmployeeFormAccessCheckerInterface $formAccessChecker,
+        TwoFactorSetup $twoFactorSetup,
     ): Response {
         // If employee is editing his own profile - he doesn't need to have access to the edit form.
         if ($this->getEmployeeContext()->getEmployee()->getId() != $employeeId) {
@@ -287,11 +289,13 @@ class EmployeeController extends PrestaShopAdminController
         }
 
         $isRestrictedAccess = $formAccessChecker->isRestrictedAccess((int) $employeeId);
+        $twoFactorEnabled = $this->dispatchQuery(new GetEmployeeTwoFactorStatus((int) $employeeId));
 
         try {
             $employeeForm = $formBuilder->getFormFor((int) $employeeId, [], [
                 'is_restricted_access' => $isRestrictedAccess,
                 'is_for_editing' => true,
+                'two_factor_enabled' => $twoFactorEnabled,
             ]);
         } catch (Exception $e) {
             $this->addFlash('error', $this->getErrorMessageForException($e, $this->getErrorMessages($e)));
@@ -323,7 +327,12 @@ class EmployeeController extends PrestaShopAdminController
             'employeeForm' => $employeeForm->createView(),
             'isRestrictedAccess' => $isRestrictedAccess,
             'editableEmployee' => $editableEmployee,
-            'twoFactorEnabled' => $this->dispatchQuery(new GetEmployeeTwoFactorStatus((int) $employeeId)),
+            'twoFactorEnabled' => $twoFactorEnabled,
+            // Only the employee sets up their own phone: the QR code is drawn on their profile alone.
+            'twoFactorSetup' => $isRestrictedAccess && !$twoFactorEnabled
+                ? $twoFactorSetup->view($request->getSession(), (int) $employeeId, $editableEmployee->getEmail()->getValue())
+                : null,
+            'twoFactorCsrfTokenId' => EmployeeTwoFactorController::CSRF_TOKEN_ID,
             'enableSidebar' => true,
             'layoutTitle' => $this->trans(
                 'Editing %lastname% %firstname%\'s profile',

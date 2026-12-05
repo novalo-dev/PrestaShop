@@ -175,6 +175,11 @@ final class EmployeeType extends AbstractType
                     ),
                 ],
             ])
+            ->add('two_factor', EmployeeTwoFactorType::class, [
+                'label' => $this->trans('Two-step verification', [], 'Admin.Advparameters.Feature'),
+                'enabled' => (bool) $options['two_factor_enabled'],
+                'own_profile' => $options['is_restricted_access'],
+            ])
             ->add('language', ChoiceType::class, [
                 'label' => $this->trans('Language', [], 'Admin.Global'),
                 'choices' => $this->languagesChoices,
@@ -221,6 +226,11 @@ final class EmployeeType extends AbstractType
             $event->getForm()->add('default_page', ChoiceType::class, $this->getDefaultPageOptions((int) $submittedData['profile']));
         });
 
+        // Only an employee who exists has an authenticator to show.
+        if ($options['two_factor_enabled'] === null) {
+            $builder->remove('two_factor');
+        }
+
         if ($options['is_restricted_access']) {
             $builder
                 ->remove('password')
@@ -256,9 +266,13 @@ final class EmployeeType extends AbstractType
 
                 // Is this form used for editing the employee.
                 'is_for_editing' => false,
+
+                // Whether the employee edited has turned two-step verification on; null hides the line.
+                'two_factor_enabled' => null,
             ])
             ->setAllowedTypes('is_restricted_access', 'bool')
             ->setAllowedTypes('is_for_editing', 'bool')
+            ->setAllowedTypes('two_factor_enabled', ['null', 'bool'])
         ;
     }
 

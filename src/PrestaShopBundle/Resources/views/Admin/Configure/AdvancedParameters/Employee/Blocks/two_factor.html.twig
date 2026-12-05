@@ -2,45 +2,83 @@
  # For the full copyright and license information, please view the
  # docs/licenses/LICENSE.txt file that was distributed with this source code.
  #}
-{% trans_default_domain 'Admin.Advparameters.Feature' %}
-
-<div class="card" id="employee_two_factor">
-  <h3 class="card-header">
-    {{ 'Two-step verification'|trans }}
-  </h3>
-  <div class="card-body">
-    {% if twoFactorEnabled %}
-      <p>
-        <span class="badge badge-success">{{ 'Enabled'|trans({}, 'Admin.Global') }}</span>
-        {% if isOwnProfile %}
-          {{ 'The code of your authenticator application is asked at each login, after your password.'|trans }}
-        {% else %}
-          {{ 'The code of their authenticator application is asked at each login, after their password.'|trans }}
-        {% endif %}
-      </p>
-      <form method="post" action="{{ path('admin_employees_two_factor_disable', {employeeId: employeeId}) }}">
-        <input type="hidden" name="_csrf_token" value="{{ csrf_token('employee_two_factor') }}">
-        <button type="submit" class="btn btn-outline-danger" id="two_factor_disable">
-          {% if isOwnProfile %}
-            {{ 'Turn off'|trans }}
-          {% else %}
-            {{ 'Turn off for this employee'|trans }}
-          {% endif %}
-        </button>
+{# The popup of the line "Two-step verification", outside the employee form: a form cannot hold another one #}
+{% if isOwnProfile and not twoFactorEnabled %}
+  {% embed '@PrestaShop/Admin/Helpers/bootstrap_popup.html.twig' with {
+    id: 'employee_two_factor_modal',
+    title: 'Two-step verification'|trans({}, 'Admin.Advparameters.Feature'),
+    closable: true,
+  } %}
+    {% block content %}
+      <form method="post" action="{{ path('admin_employees_two_factor_setup') }}" id="two_factor_setup_form" autocomplete="off">
+        <div class="modal-body">
+          <ol class="pl-3 mb-0">
+            <li class="mb-3">
+              {{ 'Install an authenticator application on your phone, such as Google Authenticator, Microsoft Authenticator or Authy.'|trans({}, 'Admin.Advparameters.Help') }}
+            </li>
+            <li class="mb-3">
+              {{ 'Scan this QR code with the application.'|trans({}, 'Admin.Advparameters.Help') }}
+              <div class="my-2 text-center">
+                <img src="{{ twoFactorSetup.qrCode }}" alt="{{ 'QR code to scan with your authenticator application'|trans({}, 'Admin.Advparameters.Help') }}" width="200" height="200" id="two_factor_qr_code">
+              </div>
+              {{ 'If you cannot scan it, type this key in the application:'|trans({}, 'Admin.Advparameters.Help') }}
+              <code id="two_factor_secret">{{ twoFactorSetup.secret }}</code>
+            </li>
+            <li>
+              <label class="form-control-label" for="two_factor_code">
+                {{ 'Type the code the application shows:'|trans({}, 'Admin.Advparameters.Help') }}
+              </label>
+              <input type="text" id="two_factor_code" name="two_factor_code" class="form-control" required
+                     inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" autocomplete="one-time-code">
+            </li>
+          </ol>
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token(csrfTokenId) }}">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">
+            {{ 'Cancel'|trans({}, 'Admin.Actions') }}
+          </button>
+          <button type="submit" class="btn btn-primary" id="two_factor_enable">
+            {{ 'Turn on'|trans({}, 'Admin.Actions') }}
+          </button>
+        </div>
       </form>
-    {% elseif isOwnProfile %}
-      <p>
-        <span class="badge badge-secondary">{{ 'Disabled'|trans({}, 'Admin.Global') }}</span>
-        {{ 'Ask a code from an authenticator application of your phone at each login, after your password.'|trans }}
-      </p>
-      <a class="btn btn-primary" href="{{ path('admin_employees_two_factor_setup') }}" id="two_factor_setup">
-        {{ 'Set up'|trans }}
-      </a>
-    {% else %}
-      <p class="mb-0">
-        <span class="badge badge-secondary">{{ 'Disabled'|trans({}, 'Admin.Global') }}</span>
-        {{ 'The employee sets it up from their own profile.'|trans }}
-      </p>
-    {% endif %}
-  </div>
-</div>
+    {% endblock %}
+  {% endembed %}
+
+  {% if openSetup %}
+    {# Back from a wrong code: the popup opens again, with the error above the page #}
+    <script>
+      window.addEventListener('load', () => { $('#employee_two_factor_modal').modal('show'); });
+    </script>
+  {% endif %}
+{% elseif twoFactorEnabled %}
+  {% embed '@PrestaShop/Admin/Helpers/bootstrap_popup.html.twig' with {
+    id: 'employee_two_factor_modal',
+    title: isOwnProfile
+      ? 'Turn off two-step verification?'|trans({}, 'Admin.Advparameters.Feature')
+      : 'Reset two-step verification?'|trans({}, 'Admin.Advparameters.Feature'),
+    closable: true,
+  } %}
+    {% block content %}
+      <form method="post" action="{{ path('admin_employees_two_factor_disable', {employeeId: employeeId}) }}" id="two_factor_disable_form">
+        <div class="modal-body">
+          <p class="mb-0">
+            {{ isOwnProfile
+              ? 'Only your password will be asked at login. You can set it up again at any time.'|trans({}, 'Admin.Advparameters.Help')
+              : 'Their authenticator application will no longer be asked. They set it up again from their own profile, with a new QR code.'|trans({}, 'Admin.Advparameters.Help') }}
+          </p>
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token(csrfTokenId) }}">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">
+            {{ 'Cancel'|trans({}, 'Admin.Actions') }}
+          </button>
+          <button type="submit" class="btn btn-danger" id="two_factor_disable">
+            {{ isOwnProfile ? 'Turn off'|trans({}, 'Admin.Actions') : 'Reset'|trans({}, 'Admin.Actions') }}
+          </button>
+        </div>
+      </form>
+    {% endblock %}
+  {% endembed %}
+{% endif %}

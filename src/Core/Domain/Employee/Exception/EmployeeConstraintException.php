@@ -40,4 +40,9 @@ class EmployeeConstraintException extends EmployeeException
      * Code used when the default page is not accessible for the employee's profile.
      */
     public const INVALID_HOMEPAGE = 6;
+
+    /**
+     * When the delay before the next reminder to turn on two-step verification is not one of those offered
+     */
+    public const INVALID_TWO_FACTOR_REMINDER_DELAY = 7;
 }

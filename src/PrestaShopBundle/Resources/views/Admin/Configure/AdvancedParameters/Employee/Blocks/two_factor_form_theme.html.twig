@@ -1,0 +1,36 @@
+{#
+ # For the full copyright and license information, please view the
+ # docs/licenses/LICENSE.txt file that was distributed with this source code.
+ #}
+{% block employee_two_factor_row %}
+  <div class="form-group row">
+    <label class="form-control-label">
+      {{ label }}
+    </label>
+    <div class="col-sm">
+      {# Same button as "Change password...", it opens the popup drawn after the form #}
+      {% if own_profile %}
+        <button type="button" class="btn btn-outline-secondary" data-toggle="modal" data-target="#employee_two_factor_modal" id="employee_two_factor_button">
+          {{ enabled ? 'Turn off...'|trans({}, 'Admin.Actions') : 'Turn on...'|trans({}, 'Admin.Actions') }}
+        </button>
+      {% elseif enabled %}
+        <button type="button" class="btn btn-outline-secondary" data-toggle="modal" data-target="#employee_two_factor_modal" id="employee_two_factor_button">
+          {{ 'Reset...'|trans({}, 'Admin.Actions') }}
+        </button>
+      {% endif %}
+      <small class="form-text">
+        {% if enabled %}
+          <span class="badge badge-success">{{ 'Enabled'|trans({}, 'Admin.Global') }}</span>
+          {{ own_profile
+            ? 'The code of your authenticator application is asked at each login, after your password.'|trans({}, 'Admin.Advparameters.Help')
+            : 'The code of their authenticator application is asked at each login. Reset it if they lost their phone.'|trans({}, 'Admin.Advparameters.Help') }}
+        {% else %}
+          <span class="badge badge-secondary">{{ 'Disabled'|trans({}, 'Admin.Global') }}</span>
+          {{ own_profile
+            ? 'Ask a code from an authenticator application of your phone at each login, after your password.'|trans({}, 'Admin.Advparameters.Help')
+            : 'Only the employee can turn it on, from their own profile.'|trans({}, 'Admin.Advparameters.Help') }}
+        {% endif %}
+      </small>
+    </div>
+  </div>
+{% endblock %}

@@ -46,6 +46,15 @@ services:
     tags:
       - { name: kernel.event_subscriber }
 
+  PrestaShopBundle\Security\Admin\TwoFactor\TwoFactorReminderSubscriber:
+    public: false
+    tags:
+      - { name: kernel.event_subscriber }
+
+  PrestaShopBundle\Security\Admin\TwoFactor\TwoFactorSetup:
+    public: false
+    autowire: true
+
   PrestaShopBundle\Security\OAuth2\Provider\ApiClientProvider:
     arguments:
       - '@PrestaShopBundle\Entity\Repository\ApiClientRepository'

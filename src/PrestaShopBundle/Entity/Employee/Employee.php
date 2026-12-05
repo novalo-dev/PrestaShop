@@ -7,6 +7,7 @@
 namespace PrestaShopBundle\Entity\Employee;
 
 use DateTime;
+use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -205,6 +206,13 @@ class Employee implements UserInterface, PasswordAuthenticatedUserInterface, Equ
      * @ORM\Column(name="two_factor_last_step", type="integer", nullable=true, options={"unsigned": true})
      */
     private ?int $twoFactorLastStep = null;
+
+    /**
+     * Until when the employee asked not to be reminded to turn the authenticator on.
+     *
+     * @ORM\Column(name="two_factor_reminder_at", type="datetime_immutable", nullable=true)
+     */
+    private ?DateTimeImmutable $twoFactorReminderAt = null;
 
     public function __construct()
     {
@@ -688,6 +696,18 @@ class Employee implements UserInterface, PasswordAuthenticatedUserInterface, Equ
     public function setTwoFactorLastStep(?int $twoFactorLastStep): static
     {
         $this->twoFactorLastStep = $twoFactorLastStep;
+
+        return $this;
+    }
+
+    public function getTwoFactorReminderAt(): ?DateTimeImmutable
+    {
+        return $this->twoFactorReminderAt;
+    }
+
+    public function setTwoFactorReminderAt(?DateTimeImmutable $twoFactorReminderAt): static
+    {
+        $this->twoFactorReminderAt = $twoFactorReminderAt;
 
         return $this;
     }

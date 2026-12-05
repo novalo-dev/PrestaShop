@@ -90,10 +90,16 @@ admin_employees_edit:
 
 admin_employees_two_factor_setup:
   path: /two-factor/setup
-  methods: [ GET, POST ]
+  methods: [ POST ]
   defaults:
     _controller: 'PrestaShopBundle\Controller\Admin\Configure\AdvancedParameters\EmployeeTwoFactorController::setupAction'
     _legacy_controller: AdminEmployees
+
+admin_employees_two_factor_remind_later:
+  path: /two-factor/remind-later
+  methods: [ POST ]
+  defaults:
+    _controller: 'PrestaShopBundle\Controller\Admin\Configure\AdvancedParameters\EmployeeTwoFactorController::remindLaterAction'
 
 admin_employees_two_factor_disable:
   path: /{employeeId}/two-factor/disable

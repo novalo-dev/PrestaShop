@@ -1,0 +1,21 @@
+/**
+ * For the full copyright and license information, please view the
+ * docs/licenses/LICENSE.txt file that was distributed with this source code.
+ */
+// Prestafont, the display face of the PrestaShop brand, for headings drawn as pictures
+@font-face {
+  font-family: "Prestafont";
+  font-display: swap;
+  src: url("../fonts/Prestafont-Regular.woff") format("woff");
+}
+
+.font-prestafont {
+  font-family: "Prestafont", var(--cdk-font-family-primary);
+}
+
+// Its stylistic sets: one decorated letter in a word, as the brand writes it
+@each $set in ss01, ss02, ss03, ss04 {
+  .font-prestafont-#{$set} {
+    font-feature-settings: "#{$set}";
+  }
+}

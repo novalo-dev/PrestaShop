@@ -21,7 +21,10 @@
   {{ include('@PrestaShop/Admin/Configure/AdvancedParameters/Employee/Blocks/two_factor.html.twig', {
     employeeId: editableEmployee.employeeId.value,
     twoFactorEnabled: twoFactorEnabled,
+    twoFactorSetup: twoFactorSetup,
     isOwnProfile: isRestrictedAccess,
+    csrfTokenId: twoFactorCsrfTokenId,
+    openSetup: app.request.query.get('two_factor') == 'setup',
   }) }}
 {% endblock %}
 

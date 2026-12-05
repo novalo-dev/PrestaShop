@@ -864,6 +864,7 @@ CREATE TABLE `PREFIX_employee` (
   `has_enabled_gravatar` TINYINT UNSIGNED DEFAULT 0 NOT NULL,
   `two_factor_secret` varchar(255) DEFAULT NULL,
   `two_factor_last_step` int(10) unsigned DEFAULT NULL,
+  `two_factor_reminder_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id_employee`),
   KEY `employee_login` (`email`, `passwd`),
   KEY `id_employee_passwd` (`id_employee`, `passwd`),
