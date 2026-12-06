@@ -7,6 +7,7 @@
 namespace Tests\Integration\Behaviour\Features\Context\Domain;
 
 use Behat\Gherkin\Node\TableNode;
+use DateTimeImmutable;
 use Context;
 use Employee;
 use PHPUnit\Framework\Assert;
@@ -14,14 +15,19 @@ use PrestaShop\PrestaShop\Core\Domain\Employee\Command\AddEmployeeCommand;
 use PrestaShop\PrestaShop\Core\Domain\Employee\Command\BulkDeleteEmployeeCommand;
 use PrestaShop\PrestaShop\Core\Domain\Employee\Command\BulkUpdateEmployeeStatusCommand;
 use PrestaShop\PrestaShop\Core\Domain\Employee\Command\DeleteEmployeeCommand;
+use PrestaShop\PrestaShop\Core\Domain\Employee\Command\DisableEmployeeTwoFactorCommand;
 use PrestaShop\PrestaShop\Core\Domain\Employee\Command\EditEmployeeCommand;
+use PrestaShop\PrestaShop\Core\Domain\Employee\Command\EnableEmployeeTwoFactorCommand;
+use PrestaShop\PrestaShop\Core\Domain\Employee\Command\PostponeEmployeeTwoFactorReminderCommand;
 use PrestaShop\PrestaShop\Core\Domain\Employee\Command\ResetEmployeePasswordCommand;
 use PrestaShop\PrestaShop\Core\Domain\Employee\Command\SendEmployeePasswordResetEmailCommand;
 use PrestaShop\PrestaShop\Core\Domain\Employee\Command\ToggleEmployeeStatusCommand;
 use PrestaShop\PrestaShop\Core\Domain\Employee\Exception\EmployeeConstraintException;
 use PrestaShop\PrestaShop\Core\Domain\Employee\Exception\EmployeeException;
 use PrestaShop\PrestaShop\Core\Domain\Employee\Exception\EmployeeNotFoundException;
+use PrestaShop\PrestaShop\Core\Domain\Employee\Exception\InvalidTwoFactorCodeException;
 use PrestaShop\PrestaShop\Core\Domain\Employee\Query\GetEmployeeForEditing;
+use PrestaShop\PrestaShop\Core\Domain\Employee\Query\GetEmployeeTwoFactorStatus;
 use PrestaShop\PrestaShop\Core\Domain\Employee\QueryResult\EditableEmployee;
 use PrestaShop\PrestaShop\Core\Domain\Employee\ValueObject\EmployeeId;
 use PrestaShop\PrestaShop\Core\Form\ChoiceProvider\LanguageChoiceProvider;
@@ -139,6 +145,7 @@ class EmployeeFeatureContext extends AbstractDomainFeatureContext
     {
         $errorCode = match ($employeeField) {
             'homepage' => EmployeeConstraintException::INVALID_HOMEPAGE,
+            'two-step verification reminder delay' => EmployeeConstraintException::INVALID_TWO_FACTOR_REMINDER_DELAY,
             default => throw new RuntimeException('Field not handled'),
         };
         $this->assertLastErrorIs(EmployeeConstraintException::class, $errorCode);
@@ -307,6 +314,117 @@ class EmployeeFeatureContext extends AbstractDomainFeatureContext
      *
      * @return array
      */
+    /**
+     * @When I turn on two-step verification for employee :employeeReference with the secret :secret and the code of the moment
+     */
+    public function turnOnTwoFactorWithTheCodeOfTheMoment(string $employeeReference, string $secret): void
+    {
+        $this->turnOnTwoFactor($employeeReference, $secret, $this->codeAt($secret, intdiv(time(), 30)));
+    }
+
+    /**
+     * @When I turn on two-step verification for employee :employeeReference with the secret :secret and the code of one hour ago
+     */
+    public function turnOnTwoFactorWithAnOldCode(string $employeeReference, string $secret): void
+    {
+        $this->turnOnTwoFactor($employeeReference, $secret, $this->codeAt($secret, intdiv(time(), 30) - 120));
+    }
+
+    /**
+     * @When I turn on two-step verification for employee :employeeReference with the secret :secret and the code :code
+     */
+    public function turnOnTwoFactor(string $employeeReference, string $secret, string $code): void
+    {
+        try {
+            $this->getCommandBus()->handle(new EnableEmployeeTwoFactorCommand($this->referenceToId($employeeReference), $secret, $code));
+        } catch (EmployeeException $e) {
+            $this->setLastException($e);
+        }
+    }
+
+    /**
+     * @When I turn off two-step verification for employee :employeeReference
+     */
+    public function turnOffTwoFactor(string $employeeReference): void
+    {
+        $this->getCommandBus()->handle(new DisableEmployeeTwoFactorCommand($this->referenceToId($employeeReference)));
+    }
+
+    /**
+     * @Then /^employee "(.+)" should have two-step verification turned (on|off)$/
+     */
+    public function assertTwoFactorStatus(string $employeeReference, string $status): void
+    {
+        Assert::assertSame(
+            'on' === $status,
+            $this->getCommandBus()->handle(new GetEmployeeTwoFactorStatus($this->referenceToId($employeeReference)))
+        );
+    }
+
+    /**
+     * @Then I should get an error that the two-step verification code is not valid
+     */
+    public function assertLastErrorIsInvalidTwoFactorCode(): void
+    {
+        $this->assertLastErrorIs(InvalidTwoFactorCodeException::class);
+    }
+
+    /**
+     * @When I postpone the two-step verification reminder of employee :employeeReference by :days days
+     */
+    public function postponeTwoFactorReminder(string $employeeReference, int $days): void
+    {
+        try {
+            $this->getCommandBus()->handle(new PostponeEmployeeTwoFactorReminderCommand($this->referenceToId($employeeReference), $days));
+        } catch (EmployeeException $e) {
+            $this->setLastException($e);
+        }
+    }
+
+    /**
+     * @Then the two-step verification reminder of employee :employeeReference should wait :days days
+     */
+    public function assertTwoFactorReminderWaits(string $employeeReference, int $days): void
+    {
+        $employee = $this->getContainer()->get(EmployeeRepository::class)->find($this->referenceToId($employeeReference));
+        $expected = new DateTimeImmutable(sprintf('+%d days', $days));
+
+        // A few seconds pass between the command and this check.
+        Assert::assertNotNull($employee->getTwoFactorReminderAt());
+        Assert::assertLessThan(60, abs($employee->getTwoFactorReminderAt()->getTimestamp() - $expected->getTimestamp()));
+    }
+
+    /**
+     * @Then the two-step verification reminder of employee :employeeReference should not wait
+     */
+    public function assertTwoFactorReminderDoesNotWait(string $employeeReference): void
+    {
+        $employee = $this->getContainer()->get(EmployeeRepository::class)->find($this->referenceToId($employeeReference));
+
+        Assert::assertNull($employee->getTwoFactorReminderAt());
+    }
+
+    /**
+     * The code an authenticator application shows for a step (RFC 6238), written here
+     * apart from the code under test.
+     */
+    private function codeAt(string $secret, int $step): string
+    {
+        $bits = '';
+        foreach (str_split($secret) as $char) {
+            $bits .= str_pad(decbin(strpos('ABCDEFGHIJKLMNOPQRSTUVWXYZ234567', $char)), 5, '0', STR_PAD_LEFT);
+        }
+        $key = '';
+        foreach (str_split(substr($bits, 0, intdiv(strlen($bits), 8) * 8), 8) as $byte) {
+            $key .= chr(bindec($byte));
+        }
+        $hash = hash_hmac('sha1', pack('J', $step), $key, true);
+        $offset = ord($hash[19]) & 0xF;
+        $value = ((ord($hash[$offset]) & 0x7F) << 24 | ord($hash[$offset + 1]) << 16 | ord($hash[$offset + 2]) << 8 | ord($hash[$offset + 3])) % 1000000;
+
+        return str_pad((string) $value, 6, '0', STR_PAD_LEFT);
+    }
+
     private function mapDataWithSelectedValues(array $testCaseData, ?string $shopReference = null): array
     {
         $data = [];
